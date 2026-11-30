@@ -1,0 +1,7 @@
+numpy==2.3.5
+scikit-learn==1.8.0
+joblib==1.5.3
+gymnasium==1.2.0
+torch==2.7.1
+stable-baselines3==2.7.0
+sb3-contrib==2.7.0

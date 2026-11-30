@@ -1,0 +1,18 @@
+{
+  "slot_groups": {
+    "clinical": ["text_1", "text_2"],
+    "colposcopy": ["colpo_1", "colpo_2", "colpo_3", "colpo_4", "colpo_5", "colpo_6", "colpo_7", "colpo_8"],
+    "oct": ["oct_01", "oct_02", "oct_03", "oct_04", "oct_05", "oct_06", "oct_07", "oct_08", "oct_09", "oct_10", "oct_11", "oct_12"]
+  },
+  "specificity_target": 0.75,
+  "positive_weight": 2.0,
+  "call_cost": 0.025,
+  "minimum_net_gain": 0.02,
+  "preference_coefficient": 1.0,
+  "max_probe_branches": 4,
+  "review_fraction": 0.5,
+  "max_weight_multiplier": 4.0,
+  "development_fraction": 0.25,
+  "masks_per_case": 16,
+  "ppo_rollout_steps": 128
+}

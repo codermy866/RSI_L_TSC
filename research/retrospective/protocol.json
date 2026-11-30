@@ -1,0 +1,58 @@
+{
+  "data_kind": "retrospective",
+  "development_centers": [
+    "enshi",
+    "xiangyang",
+    "wuda"
+  ],
+  "historical_external_centers": [
+    "jingzhou",
+    "shiyan"
+  ],
+  "additional_oct_text_sites": [
+    "AnYang",
+    "HuaXi",
+    "LiaoNing",
+    "XiangYa",
+    "ZhengDaSanFu"
+  ],
+  "source": "5centers_multi original images and labels, with the archived scientific center split",
+  "additional_source": "10center_datas site CSVs and matching raw OCT directories, held out from training",
+  "modalities": [
+    "OCT + clinical text fields",
+    "OCT + colposcopy + clinical text fields"
+  ],
+  "common_cases": "Both modes use identical patients in the five-center archive and the same source and test splits. Additional OCT-only-image centers are assessed with the OCT + text policy.",
+  "endpoint": "archived CIN2+ binary labels",
+  "initial": "age and age-availability flag",
+  "text": "available decision-time HPV and TCT categories; blank or ambiguous values stay unavailable",
+  "image": "frozen ImageNet ConvNeXt-Tiny, fixed 32-dimensional projection, one middle frame per OCT clock point and each archived colposcopy view",
+  "budgets": [
+    2,
+    4,
+    6
+  ],
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "primary_budget": 4,
+  "threshold": "maximize sensitivity under at least 0.75 specificity on the source-center development patients",
+  "preferred_method": "ppo_recoverable_preference",
+  "direct_reference": "ppo_recoverable",
+  "promotion_rule": "Exploratory only because clinical margins have not been established. A new candidate qualifies only with positive center-macro sensitivity difference, nonnegative specificity difference, and no increase in center-macro calls in development at budget 4.",
+  "ppo": {
+    "rounds": 3,
+    "warmup_steps": 1024,
+    "round_steps": 512,
+    "preference_coefficient": 1.0
+  },
+  "reporting_bootstrap_repeats": 2000,
+  "config_sha256": "ad6b729f408d1828251c90ce38bea9107c4e512a629487502a57979ef91ecd55",
+  "clinical_reconciliation": "Backfill missing HPV/TCT from the original workbook via unambiguous exact normalized OCT scan ID. Retain available cleaned-table values. Report the recovered counts.",
+  "label_audit": "Archive binary labels used by the original projects. Against the original workbook, the prior published workspace parser found 659 concordant, 3 discordant, 322 unclassifiable and 1 ambiguous or unmatched records. Histology-derived verification is partial.",
+  "frozen_encoder_sha256": "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+  "imaging_fallback": "Use the first TIFF frame when malformed later page metadata prevents selecting the middle frame. If decodable OCT is unavailable exclude the record from the imaging evaluation.",
+  "selection_scope": "The first candidate and all comparison methods are prespecified. Source-side selection is separate for the two modes, and all methods are reported for the frozen historical and additional external evaluation."
+}

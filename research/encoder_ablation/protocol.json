@@ -1,0 +1,28 @@
+{
+  "encoders": [
+    "archived ConvNeXt-Tiny 160",
+    "ConvNeXt-Tiny 224 resolution-matched control",
+    "DINOv2 ViT-S/14",
+    "OpenAI CLIP ViT-B/16 vision tower"
+  ],
+  "intervention": "Replace OCT slots only. Same OCT image/page, 224 square input for new arms, fixed random 32D projection and unit norm.",
+  "same_labels_splits_masks": true,
+  "budget": 4,
+  "reader_budget": 6,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "methods": [
+    "fixed_order",
+    "ppo_uniform",
+    "ppo_recoverable",
+    "all_evidence"
+  ],
+  "primary_method": "ppo_recoverable",
+  "primary_comparator": "ConvNeXt-Tiny 224",
+  "source_calibration": "Each arm uses its own source-only threshold under the original 0.75 specificity target.",
+  "external": "Previously evaluated historical sites, held out of the new fitting. No prospective or independent confirmation.",
+  "primary_exploratory_selection": "Positive macro sensitivity, nonnegative macro specificity, no higher macro mean calls."
+}

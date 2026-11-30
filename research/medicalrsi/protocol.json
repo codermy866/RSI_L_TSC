@@ -1,0 +1,17 @@
+{
+  "method": "MedicalRSI-inspired structured harness, frozen PPO Solver",
+  "harness_sha256": "e7bbe4d89c320cfc2c259035b3ddc9ea3f051b648102a1f2d81edaa5b36bbfea",
+  "budget": 4,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "candidate_pool": "one legal action edit, first call, last call or early STOP; modality and probability band",
+  "ranking": "source training misclassifications; paired utility with equal class weights",
+  "confirmation": "source calibration patients only, no worsening of either class-specific accuracy or mean calls, paired gain > 0.001",
+  "utility": "0.5*(correct classification + 1 - Brier loss - call cost * number of calls)",
+  "threshold": "the original solver threshold recalculated from source calibration cases and shared by both arms",
+  "external": "historical holdouts and additional site archives previously used by the benchmark; retrospective re-evaluation",
+  "upstream_method_scope": "paired workflow gain and rule retention; no shared model training or GRPO"
+}

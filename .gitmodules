@@ -1,0 +1,12 @@
+[submodule "upstream/AFABench"]
+	path = upstream/AFABench
+	url = https://github.com/MachineLearning-DecisionMaking/AFABench.git
+[submodule "upstream/CLIP"]
+	path = upstream/CLIP
+	url = https://github.com/openai/CLIP.git
+[submodule "upstream/DINOv2"]
+	path = upstream/DINOv2
+	url = https://github.com/facebookresearch/dinov2.git
+[submodule "upstream/MedicalRSI"]
+	path = upstream/MedicalRSI
+	url = https://github.com/REAL-Lab-NU/MedicalRSI.git
