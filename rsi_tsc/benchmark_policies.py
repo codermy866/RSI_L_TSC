@@ -74,7 +74,7 @@ def fit_grouped_dime(cohort, reader, train, budget, config, seed):
         if not len(trained):
             return allowed[0]
         features = observed_features(cohort, [env.patient], env.seen[None, :])[0]
-        row = np.r_[features, env.probability, env.seen, cohort.available[env.patient]][None, :]
+        row = np.r_[features, env.probability, env.seen, env.cohort.available[env.patient]][None, :]
         with torch.no_grad():
             value = model(torch.tensor(scaler.transform(row), dtype=torch.float32))[0].numpy()
         return trained[value[trained].argmax()]

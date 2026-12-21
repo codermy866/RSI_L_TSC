@@ -181,7 +181,7 @@ def fit_greedy(cohort, reader, train, budget, config, seed):
     def choose(env, _observation):
         mask = env.action_masks()
         observed = observed_features(cohort, [env.patient], env.seen[None, :])[0]
-        features = np.r_[observed, env.probability, env.seen, cohort.available[env.patient]][None, :]
+        features = np.r_[observed, env.probability, env.seen, env.cohort.available[env.patient]][None, :]
         gains = [(float(model.predict(features)[0]), slot) for slot, model in predictors.items()
                  if mask[slot]]
         if not gains:
