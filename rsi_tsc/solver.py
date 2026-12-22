@@ -69,6 +69,7 @@ class Solver:
     model: object
     value: object = None
     scale: float = 1.0
+    planner: object = None
 
     @torch.no_grad()
     def __call__(self, env, obs):
@@ -79,6 +80,10 @@ class Solver:
         logits = dist.distribution.logits[0].cpu().numpy().copy()
         if self.value is not None:
             logits[mask] += self.scale * scores(self.value, obs, mask)[mask]
+        if self.planner is not None:
+            bonus = self.planner(env, obs)
+            valid = mask & np.isfinite(bonus)
+            logits[valid] += self.scale * bonus[valid]
         return np.where(mask, logits, -np.inf)
 
 
@@ -109,6 +114,19 @@ def execute(env, i, solver, rule=None, force=False, capture=False):
             "remaining": env.budget - env.calls,
             "changed": action != base,
         }
+        if capture or getattr(solver, "planner", None) is not None:
+            world = getattr(solver, "planner", None) or solver
+            forecast = getattr(world, "last", None)
+            if forecast is not None and action != env.stop:
+                pred, ig, q, mu, sd = forecast[:, action]
+                step.update(
+                    forecast_logit=float(mu),
+                    forecast_sd=float(sd),
+                    expected_risk=float(pred),
+                    risk_residual=float(env.probability - pred),
+                    information=float(ig),
+                    plan_value=float(q) if np.isfinite(q) else None,
+                )
         if capture:
             step["scores"] = {
                 name: float(v)

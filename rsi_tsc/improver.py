@@ -86,6 +86,7 @@ def evolve(
     train_solver,
     min_gain,
     lm=None,
+    correct_world=False,
 ):
     # Learn an additive correction to discovery scores from out-of-sample errors.
     correction = np.zeros(len(POOL))
@@ -93,6 +94,10 @@ def evolve(
     memory = None
     for t in range(1, rounds + 1):
         raw = play(env, discover, solver)
+        feedback = None
+        if correct_world:
+            feedback = solver.planner.correct(env, raw)
+            raw = play(env, discover, solver)
         proposals = [play(env, discover, solver, r) for r in POOL]
         gains = np.array(
             [compare(env, discover, raw, batch, penalty)[0] for batch in proposals]
@@ -142,6 +147,7 @@ def evolve(
             memory,
             {
                 "round": t,
+                "world_feedback": feedback,
                 "lm_updated": lm_updated,
                 "rank": rank.tolist(),
                 "discovery": gains.tolist(),

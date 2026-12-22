@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from copy import copy
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -66,7 +67,28 @@ def main():
     )
     parser.add_argument("--shift", action="store_true")
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--world", action="store_true")
+    parser.add_argument("--world-device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--world-epochs", type=int, default=30)
+    parser.add_argument("--world-samples", type=int, default=12)
+    parser.add_argument("--world-draws", type=int, default=16)
+    parser.add_argument("--world-weight", type=float, default=1.0)
+    parser.add_argument(
+        "--dev-only",
+        action="store_true",
+        help="Evaluate on source confirmation patients, never the outer center",
+    )
     args = parser.parse_args()
+    if args.dev_only and args.rounds:
+        parser.error(
+            "Confirmation patients are used by RSI; dev-only requires rounds=0"
+        )
+    if args.world and (
+        min(args.world_epochs, args.world_samples) < 1
+        or args.world_draws < 2
+        or not 0 < args.world_weight < np.inf
+    ):
+        parser.error("Invalid world settings")
     cfg = load_settings(args.config)
     n = cfg["ppo_rollout_steps"]
     if (
@@ -135,15 +157,54 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
         "two": (base, None, False),
         "force": (base, None, True),
     }
+    planner = None
+    if args.world:
+        from .world import Planner, fit_world
+
+        dynamics, scale, support, diagnostics = fit_world(
+            env,
+            train,
+            discover,
+            seed,
+            args.world_device,
+            args.world_epochs,
+            args.world_samples,
+        )
+        torch.save(
+            {"state": dynamics.state_dict(), "scale": scale, "support": support},
+            out / "world.pt",
+        )
+        (out / "world_fit.json").write_text(json.dumps(diagnostics, indent=2))
+        for name, horizon, calibration in [
+            ("wm_one", 1, scale),
+            ("wm_two_raw", 2, torch.ones_like(scale)),
+            ("wm_two", 2, scale),
+        ]:
+            planner = Planner(
+                dynamics, calibration, support, horizon, seed, args.world_draws
+            )
+            arms[name] = (planner, None, False)
+
+    def build_solver(m, world=planner):
+        return (
+            Solver(m, two)
+            if planner is None
+            else Solver(m, None, args.world_weight, copy(world))
+        )
+
+    if planner is not None:
+        base = build_solver(model)
+        arms["ppo_world"] = (base, None, False)
     history = {}
     for name, learn, update in [
         ("fixed", False, True),
         ("improver", True, False),
         ("joint", True, True),
+        *(([("joint_error", True, True)]) if args.world else []),
     ]:
         if not args.rounds:
             break
-        solver = Solver(MaskablePPO.load(out / "base.zip", device="cpu"), two)
+        solver = build_solver(MaskablePPO.load(out / "base.zip", device="cpu"))
         lm = None
         if args.local_lm:
             from .rule_lm import RuleLM
@@ -164,6 +225,7 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
             update,
             cfg["minimum_net_gain"],
             lm,
+            correct_world=name == "joint_error",
         ):
             history[name].append(log)
             tag = name + str(log["round"])
@@ -171,7 +233,9 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
             if lm is not None and learn:
                 lm.net.save_pretrained(out / (tag + "_lora"))
             arms[tag] = (
-                Solver(MaskablePPO.load(out / (tag + ".zip"), device="cpu"), two),
+                build_solver(
+                    MaskablePPO.load(out / (tag + ".zip"), device="cpu"), solver.planner
+                ),
                 rule,
                 False,
             )
@@ -212,14 +276,19 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
         return choose
 
     arms.update({k: (adapt(v), None, False) for k, v in policies.items()})
-    p = [execute(env, i, base)[0]["probability"] for i in cal]
+    p = [execute(env, i, arms["two"][0])[0]["probability"] for i in cal]
     threshold = select_threshold(c.labels[cal], p, cfg["specificity_target"])
+    if args.dev_only:
+        test = confirm
+    stage = "source_dev" if args.dev_only else "heldout"
     scenarios = [("original", c, b)]
     if args.shift:
         available = c.available.copy()
         available[:, c.groups[1]] = False
         scenarios.append(("no_colpo", replace(c, available=available), b))
         scenarios.extend(("budget" + str(v), c, v) for v in (2, 6) if v != b)
+    from .replay import probability_loss
+
     summary = []
     with (out / "traces.jsonl").open("w") as stream:
         for scenario, cohort, budget in scenarios:
@@ -235,7 +304,8 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
                         threshold=threshold,
                         method=method,
                         scenario=scenario,
-                        center=args.holdout,
+                        center=str(c.centers[i]),
+                        stage=stage,
                         seed=seed,
                         kind=c.kind,
                     )
@@ -244,13 +314,29 @@ def experiment(args, cfg, c, train, discover, verify, confirm, cal, test):
                 summary.append(
                     dict(
                         kind=c.kind,
-                        center=args.holdout,
+                        center="source_dev" if args.dev_only else args.holdout,
+                        stage=stage,
                         seed=seed,
                         scenario=scenario,
                         budget=budget,
                         method=method,
                         threshold=threshold,
                         early_stop=np.mean([r["reason"] == "stop" for r in rows]),
+                        utility=float(
+                            np.mean(
+                                [
+                                    -float(
+                                        probability_loss(
+                                            r["cin2_plus"],
+                                            r["probability"],
+                                            env.positive_weight,
+                                        )
+                                    )
+                                    - env.call_cost * r["calls"]
+                                    for r in rows
+                                ]
+                            )
+                        ),
                         **metrics(rows),
                     )
                 )
