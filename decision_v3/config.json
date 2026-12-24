@@ -1,0 +1,1 @@
+{"seeds":[17,29,43],"budgets":[4,1,2,6,8],"rounds":6,"cost":0.025,"positive_weight":2,"temperature":1,"center_penalty":0.5,"error_penalty":0.5,"max_drop":0.02,"verify_min":0,"confirm_lower":0,"hidden":[64,32],"lr":0.001,"dropout":0.15,"epochs":100,"patience":12,"batch":128,"nodes":32,"samples":8,"policy_draws":4,"ppo_steps":2048,"boot":2000,"folds":3}
