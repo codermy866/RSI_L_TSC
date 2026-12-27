@@ -1,0 +1,3 @@
+## Experiments
+
+Five historical centers contribute 935 patients and 273 positive endpoints. Three seeds share the same held-out cases. We average utilities within patient before equal weighting across centers. We resample patients within center and class 2,000 times. A two-step lookahead commitment lost 0.01505 utility on revision under four forced calls. Revising a four-item list gained 0.05875. The interaction between two- and four-step rank commitments was 0.05093 [0.02161, 0.08027]. The selective gate beat the four-item commitment but did not outperform unconditional revision or the matched-frequency control. Confirmation retained one of fifteen full updates.

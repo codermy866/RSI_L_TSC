@@ -30,3 +30,7 @@ data/
 !/research/medicalrsi/
 /research/medicalrsi/*
 !/research/medicalrsi/protocol.json
+
+/results/
+/.deps/
+/figures/v4/
