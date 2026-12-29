@@ -1,0 +1,14 @@
+{
+ "base":"b7f93ee100df2e786d138f1eef7bb318753c1794","exploratory":true,
+ "source":"V6 A1 frozen per outer fold on train. Only source verify for diagnostic predictions, internal 5 fold by patient. No outer test scoring.",
+ "seeds":[17,29,43],"cost":0.025,"menu":"Uniform remaining OCT, uniform colposcopy, STOP. Blind default with fixed queried point identity but no response. M6 modality means minus price. STOP=0.",
+ "sampling":"Hold representative frame 5 and Reader fixed, perturb only feedback mean and SD. Delete 3 of 10 in eight windows, eight random triples and eight windows over shuffled sequence. Compare jointly perturbed scores vs independent product over 8x8. No physical direction assumed.",
+ "control":"Ridge alpha=10 with scaled age, observed age flag, availability, risk, confidence, action indicators, point and gaps. Augment with margin SD, flip probability, mean absolute change. OOF continuous predictions clipped to valid range.",
+ "estimand":"Switched states only. squared error reduction for predicting harmful switch and realized harm magnitude, per patient average over available states, seeds and source appearances then equal hospitals.",
+ "contrasts":["base-shared","random-shared","independent-shared","permuted-shared"],
+ "bootstrap":2000,"alpha":0.05,"holm":"one-sided centered paired bootstrap across four contrasts by two outcomes. Patient clustered, stratified by center, 95% percentile intervals.",
+ "minimum_brier":0.0025,"minimum_loss_mse":0.000025,
+ "rationale":"5 percentage point RMS error-probability signal, and 0.005 RMS harm signal (20 percent of a call price), engineering screening thresholds, not guaranteed realized gains.",
+ "gate":"Require 30 distinct switching patients in each site. GO when both base comparisons reach minimum with Holm<0.05 and >=4 positive sites, and point estimates against random and independent positive for both. NO-GO for this proxy if adequate support and simultaneous Bonferroni upper bound below minimum for either primary. Else INCONCLUSIVE. No physical law inferred.",
+ "revision_limit":2,"revisions":0
+}
