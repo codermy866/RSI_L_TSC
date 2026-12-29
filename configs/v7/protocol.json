@@ -1,0 +1,14 @@
+{
+ "base":"1e00aa61976988bb5a75c64e3982a59ebe6b9636",
+ "exploratory":true,"seeds":[17,29,43],"bootstrap":2000,"alpha":0.05,
+ "hypothesis":"Deployment site changes the best fixed service after one OCT or causes avoidable source transfer loss beyond reader and case mix",
+ "state":"Uniform initial OCT. Follow-up uniform among 11 remaining OCT or 3 colposcopy, integrate over choices. STOP zero.",
+ "comparisons":["OCT-Colpo","OCT-STOP","Colpo-STOP"],
+ "price":0.025,"minimum":0.01,"loss":"positive weight 2 log. sensitivity ordinary log and Brier.",
+ "adjustment":"Pairwise overlap standardization over endpoint x age sign (missing separate), harmonic counts. Common source-only LR C=.001 trained on remaining three hospitals with 20 percent held aside for sigmoid calibration. Average seeds.",
+ "gate":"For each of ten pairs require different best arms and each beats both alternatives beyond minimum on common calibrated overlap. Intersection-union one sided bootstrap, multiply by six possible ordered winner pairs. Alternative gate: source vs out-of-fold target policy improvement above minimum in common calibrated overlap, either direction. Holm across 10 reversals and 20 directional gains. Require support >=0.7 and ESS >=30 in both hospitals. Refute only if all upper simultaneous bounds exclude meaningful benefit and reversal, otherwise inconclusive.",
+ "transfer":"Source fixed best by equal-center mean on source OOF (uncalibrated LOCO) or separate source calibration subset (common). Target fixed best learned in other patient folds, 5-fold. Refit target rule in bootstrap with frozen folds. No training Reader on target.",
+ "power":"one-sided normal approximation (z(1-.05/30)+z(.8))*patient SE, plus .01 margin, estimate independent patients needed for true .02",
+ "budget":[0,5,10,20,40],"primary_K":20,"future":"hold out remaining after 40, partial feedback only, cumulative net utility",
+ "revision_limit":2,"revisions":0,"stop":"Only SUPPORTED allows algorithm experiments"
+}

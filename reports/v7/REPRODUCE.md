@@ -1,0 +1,1 @@
+在工作树根目录执行 bash scripts/run_v7_all.sh。依赖同级历史工作树、已授权数据、V6 A1 回放、V5 评价与既有 CUDA 环境。不得上传私有输入或 results/v7/private。冻结协议由 configs/v7/freeze.sha256 核对。首次开发时训练完成早于统计模块，入口曾报模块尚未就绪。补齐后从三十份缓存恢复并两次通过统一入口，保留 logs/failures 和 logs/run。适用于本次冻结快照，若输入、划分或代码变化需使用新的独立缓存目录。报告为本次实验记录。结果目录在 results/v7，图一在 figures/v7，理论说明在 theory/v7。全部主要比较及条件区间见本目录 tables 下的脱敏汇总。
