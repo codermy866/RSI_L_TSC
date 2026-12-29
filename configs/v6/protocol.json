@@ -1,0 +1,18 @@
+{
+ "base":"e270883e5b5941faee52cd82993fd39120ac0000",
+ "centers":["enshi","jingzhou","shiyan","wuda","xiangyang"],"seeds":[17,29,43],
+ "primary":"A1","conditions":["A1","B1","C1","D1","A2","A4","D4"],
+ "notation":"A OCT; B HPV available and queried then OCT; C first colposcopy then OCT; D V5 prefix. 1 single, 2 all pairs, 4 V5 four-pair menu. Strict continuation primary, STOP priced separately.",
+ "primary_contrasts":["M1","Permuted","Relocated","Best"],
+ "target":"M6","minimum_effect":0.01,"meaning":"40 percent of one reference query, engineering threshold only",
+ "alpha":0.05,"correction":"Holm over four primary contrasts. Exploratory family separate.",
+ "baseline_pool":["M0","M1","M2","M3","M4","Absolute","M5","XRank"],
+ "selection":"highest source verify macro strict utility per fold among baseline_pool, deterministic tie order",
+ "success":"all four positive, Holm below 0.05 and point estimate at least 0.01, positive after excluding wuda and in at least 4 centers, controls pass and service tradeoff feasible",
+ "failure":"no independent lift with upper bound below 0.01, otherwise inconclusive unless success criteria hold",
+ "revisions":0,"maximum_revisions":2,"epochs":36,"lr":0.004,"width":48,"bootstrap":2000,
+ "permutation":"matched prefix, menu, budget, availability, initial validity and half-unit age bin within center, cyclic donors, 16 permutations; singletons unchanged",
+ "relocation":"exact frequency-preserving expected reallocation over same legal menu and prefix within center",
+ "costs":[0,0.005,0.01,0.025,0.05,0.1],"cost":0.025,
+ "external":"exploratory site-provided binary outcome, five outside archives with 12 OCT points and no exact scan duplicates, OCT-only menu. No selection or threshold fitting."
+}
