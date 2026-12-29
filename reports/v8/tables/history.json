@@ -1,0 +1,13 @@
+{
+  "v5_positive": 0.09816943139387717,
+  "v5_negative": -0.09808138549491686,
+  "v6_positive": 0.13167030395623142,
+  "v6_negative": -0.1457881407577501,
+  "v7_min_holm": 0.10494752623688156,
+  "v7_decision": "INCONCLUSIVE",
+  "feature_repetitions": 18,
+  "affected_points": 17,
+  "affected_patients": 17,
+  "switch_states_with_repeated_features": 15,
+  "paid_switch_patients": 411
+}

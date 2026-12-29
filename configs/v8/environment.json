@@ -1,0 +1,16 @@
+{
+  "torch": "2.7.1+cu126",
+  "pandas": "3.1.2",
+  "sklearn": "1.8.0",
+  "matplotlib": "3.11.2",
+  "numpy": "2.3.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0",
+  "PIL": "13.0.0",
+  "python": "3.12.16",
+  "devices": [
+    "NVIDIA RTX A6000",
+    "NVIDIA RTX A6000"
+  ],
+  "cuda": "12.6"
+}
