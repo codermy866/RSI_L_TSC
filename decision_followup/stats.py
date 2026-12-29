@@ -1,10 +1,13 @@
 """Statistics over patients, including a single 13-contrast family."""
 
 import json
+
 import numpy as np
 import pandas as pd
+
 from decision_v7.study import holm
-from .replay import R, P, cfg, sites, jobs, sha, signature
+
+from .replay import P, R, cfg, jobs, sha, signature, sites
 
 
 def load_frames():
@@ -66,7 +69,14 @@ def estimate(x, cols):
         draws.append(np.vstack([est, sims]))
         for j, k in enumerate(cols):
             rows.append(
-                dict(site=site, n=n, metric=k, estimate=est[j], low=lo[j], high=hi[j])
+                {
+                    "site": site,
+                    "n": n,
+                    "metric": k,
+                    "estimate": est[j],
+                    "low": lo[j],
+                    "high": hi[j],
+                }
             )
     a = np.stack(draws)
     avg = a.mean(0)
@@ -79,23 +89,23 @@ def estimate(x, cols):
         lo, hi = np.quantile(vals, [0.025, 0.975])
         without = (centers.sum() - centers) / 4
         out.append(
-            dict(
-                metric=k,
-                n=len(d),
-                estimate=point,
-                low=lo,
-                high=hi,
-                p=p,
-                positive=int((centers > 0).sum()),
-                min_site_name=sites[centers.argmin()],
-                max_site_name=sites[centers.argmax()],
-                max_site=centers.max(),
-                min_site=centers.min(),
-                sd=centers.std(ddof=1),
-                min_without_one=without.min(),
-                max_without_one=without.max(),
-                pooled=d[k].mean(),
-            )
+            {
+                "metric": k,
+                "n": len(d),
+                "estimate": point,
+                "low": lo,
+                "high": hi,
+                "p": p,
+                "positive": int((centers > 0).sum()),
+                "min_site_name": sites[centers.argmin()],
+                "max_site_name": sites[centers.argmax()],
+                "max_site": centers.max(),
+                "min_site": centers.min(),
+                "sd": centers.std(ddof=1),
+                "min_without_one": without.min(),
+                "max_without_one": without.max(),
+                "pooled": d[k].mean(),
+            }
         )
     return pd.DataFrame(out), pd.DataFrame(rows)
 
@@ -103,12 +113,12 @@ def estimate(x, cols):
 def transitions(df, role):
     a, b = df.a, df.b
     d = df.delta if role == "verify" else df["F__utility"] - df["B__utility"]
-    flags = dict(
-        paid_paid=(a != b) & (a < 2) & (b < 2),
-        to_stop=(a == 2) & (b < 2),
-        from_stop=(a < 2) & (b == 2),
-        stay=(a == b),
-    )
+    flags = {
+        "paid_paid": (a != b) & (a < 2) & (b < 2),
+        "to_stop": (a == 2) & (b < 2),
+        "from_stop": (a < 2) & (b == 2),
+        "stay": (a == b),
+    }
     rows = []
     for k, f in flags.items():
         z = df[["site", "idx", "seed"]].copy()
@@ -147,13 +157,13 @@ def run():
         a = set(v[v.site == s].idx)
         b = set(c[c.site == s].idx)
         cover.append(
-            dict(
-                site=s,
-                verify=len(a),
-                confirm=len(b),
-                across_folds_both=len(a & b),
-                union=len(a | b),
-            )
+            {
+                "site": s,
+                "verify": len(a),
+                "confirm": len(b),
+                "across_folds_both": len(a & b),
+                "union": len(a | b),
+            }
         )
     write(cover, "coverage")
     prespecified = (
@@ -207,14 +217,14 @@ def run():
             d = collapse(sub, cols)
             for k, val in d.groupby(level=0).mean().mean().items():
                 byseed.append(
-                    dict(
-                        role=role,
-                        seed=s,
-                        metric=k,
-                        estimate=val,
-                        n=len(d),
-                        sites=len(set(d.index.get_level_values(0))),
-                    )
+                    {
+                        "role": role,
+                        "seed": s,
+                        "metric": k,
+                        "estimate": val,
+                        "n": len(d),
+                        "sites": len(set(d.index.get_level_values(0))),
+                    }
                 )
 
     seed_rows(c, cfg["primary_confirm_differences"], "confirm")
@@ -253,7 +263,12 @@ def run():
             diff = vals.values[:-1] - vals.values[-1]
             for i, r in enumerate(diff):
                 panels.append(
-                    dict(group=flag, target=target, panel=i, random_minus_shared=r)
+                    {
+                        "group": flag,
+                        "target": target,
+                        "panel": i,
+                        "random_minus_shared": r,
+                    }
                 )
         es, z = estimate(a, keys)
         verify.append(es)
@@ -273,20 +288,20 @@ def run():
     support = bool(
         ((gate.estimate >= 0.0025) & (gate.holm < 0.05) & (gate.positive >= 4)).all()
     )
-    decision = dict(
-        source_only=True,
-        prior_v8="INCONCLUSIVE",
-        new_intercept_supported=support,
-        folds=len(status),
-        verify_states=len(v),
-        confirm_states=len(c),
-        verify_patients=v.idx.nunique(),
-        confirm_patients=c.idx.nunique(),
-        patient_intersection=len(set(v.idx) & set(c.idx)),
-        variance_error_max=float(
+    decision = {
+        "source_only": True,
+        "prior_v8": "INCONCLUSIVE",
+        "new_intercept_supported": support,
+        "folds": len(status),
+        "verify_states": len(v),
+        "confirm_states": len(c),
+        "verify_patients": v.idx.nunique(),
+        "confirm_patients": c.idx.nunique(),
+        "patient_intersection": len(set(v.idx) & set(c.idx)),
+        "variance_error_max": float(
             max(p.equal_identity_error.max(), p.slots_identity_error.max())
         ),
-    )
+    }
     (R / "audit.json").write_text(json.dumps(decision, indent=2))
     print(json.dumps(decision))
     print(

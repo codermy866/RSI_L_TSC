@@ -1,15 +1,17 @@
 import unittest
+
 import numpy as np
+
 from decision_followup.rules import (
     act,
-    paid_shift,
     calibration,
-    match,
     evaluate,
-    plan,
     macro,
+    match,
+    paid_shift,
+    plan,
 )
-from decision_followup.sampling import centers, TRIPLES
+from decision_followup.sampling import TRIPLES, centers
 
 
 class Checks(unittest.TestCase):
@@ -47,7 +49,7 @@ class Checks(unittest.TestCase):
     def test_cost_and_paths(self):
         b = np.array([[1, 2, 0], [-1, -1, 0], [1, 0, 0]], float)
         f = np.array([[2, 1, 0], [1, -1, 0], [-1, -1, 0]], float)
-        scores = dict(F=f, B=b, absolute=b)
+        scores = {"F": f, "B": b, "absolute": b}
         fit = calibration(scores, b, np.array([0, 0, 1]))
         self.assertEqual(fit["B"], 0)
         self.assertAlmostEqual(fit["F"], 0.25)

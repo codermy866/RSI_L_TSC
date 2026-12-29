@@ -30,4 +30,6 @@ rc=0
 for id in "${ids[@]}";do wait "$id" || rc=1;done
 test "$rc" = 0
 python -m decision_followup.stats | tee "$l/stats"
+bash scripts/check_ranking.sh
+python -m decision_followup.validate | tee "$l/verify"
 python -m decision_followup.export | tee "$l/export"
